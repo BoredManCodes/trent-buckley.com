@@ -21,6 +21,7 @@
     booted: false,
     theme: localStorage.getItem("tb.theme") || "green",
     elizaSession: null,     // active ElizaBot instance
+    top: null,              // active `top` view ({ stop })
   };
 
   applyTheme(state.theme);
@@ -122,10 +123,41 @@
   };
 
   const PORTFOLIO_INDEX = [
-    { id: "bordertech", title: "Border Tech Solutions", blurb: "My IT & web services business in Albury-Wodonga. Live at bordertechsolutions.com.au." },
-    { id: "ferrule", title: "Ferrule (ITFlow mobile)", blurb: "Cross-platform Flutter client for the ITFlow MSP backend. Live in Play Store closed testing." },
-    { id: "prism", title: "Prism SMP Platform", blurb: "Retired Minecraft network. Custom Java plugins, FastAPI backend, React frontend." },
-    { id: "payments", title: "Payments Platform", blurb: "Web checkout, automated reminders, Electron POS, accounting sync, secure API." },
+    // ---- Border Tech Solutions: the business, and client case studies ----
+    { id: "bordertech", group: "client", title: "Border Tech Solutions", blurb: "My IT & web services business in Albury-Wodonga. Live at bordertechsolutions.com.au." },
+    { id: "printerwizards", group: "client", title: "Printer Wizards - field service app", blurb: "Offline-first job app for field techs. Flutter, syncs to their existing CRM." },
+    { id: "hustlehub", group: "client", title: "The Hustle Hub - booking & payments", blurb: "Custom booking site on top of the client's existing Square account. Pakenham, VIC." },
+    { id: "pizzeria54", group: "client", title: "Pizzeria54 - ordering app", blurb: "iOS/Android ordering app with a topping customiser and live delivery tracking." },
+    { id: "tocumwal", group: "client", title: "Tocumwal caravan park - access control", blurb: "ANPR boom-gate system built for a fraction of a vendor quote. NSW." },
+    { id: "posrescue", group: "client", title: "Albury restaurant - POS rescue", blurb: "Dead POS and eftpos mid dinner-service, fixed remotely in ~20 minutes." },
+    { id: "dales", group: "client", title: "Dale's Electrical - POS rebuild", blurb: "Migrated 26 years of Windows 2000 POS data off a dying hard drive. Henty, NSW." },
+    { id: "redknights", group: "client", title: "Red Knights MC Charter 14", blurb: "Sponsored site + admin portal for a volunteer firefighter motorcycle club." },
+    { id: "jakesrural", group: "client", title: "Jake's Rural Contracting", blurb: "Website, SEO, Google Business Profile and Ads to help a trade business hire." },
+    { id: "wodongashow", group: "client", title: "Wodonga Show", blurb: "Sponsored build: ticketing, QR gate scanning, volunteer induction. React Router + Cloudflare." },
+    { id: "payments", group: "client", title: "Payments Platform", blurb: "Web checkout, automated reminders, Electron POS, accounting sync, secure API." },
+
+    // ---- Products BTS builds and sells/gives away ----
+    { id: "scanwright", group: "product", title: "ScanWright", blurb: "Windows service that OCRs, classifies and files scanned paperwork automatically." },
+    { id: "printerdetector", group: "product", title: "Printer Detector", blurb: "Portable Windows tool: lists every printer on a PC with status, toner and IP." },
+    { id: "sharppwtool", group: "product", title: "Sharp Password Reset Tool", blurb: "Recovers locked-out admin access on Sharp MFPs via their own config export." },
+
+    // ---- Personal projects and open-source work ----
+    { id: "ferrule", group: "personal", title: "Ferrule (ITFlow mobile)", blurb: "Cross-platform Flutter client for the ITFlow MSP backend. Live in Play Store closed testing." },
+    { id: "possums", group: "personal", title: "Possums", blurb: "Self-hosted baby tracker for two parents. Cloudflare Workers + KV, $0/mo." },
+    { id: "incidents", group: "personal", title: "Border Incidents", blurb: "Live map of CFA/FRV/RFS pager traffic across 132 Albury-Wodonga border towns." },
+    { id: "tether", group: "personal", title: "Tether", blurb: "Self-hosted parental control for a kid's phone: location, app rules, DNS log." },
+    { id: "tonypos", group: "personal", title: "Tony POS", blurb: "Single-till restaurant POS: Android tablet app, web admin, Workers + D1 API." },
+    { id: "hollow", group: "personal", title: "Hollow", blurb: "Personal health journal. Express + vanilla JS web app with a Flutter Android client." },
+    { id: "homelab", group: "personal", title: "Homelab orchestration", blurb: "Dashboard and self-healer for a Sonarr/Radarr/*arr media stack." },
+    { id: "refract", group: "personal", title: "Refract SMP bot", blurb: "Discord bot: staff applications, quarterly elections, tickets, moderation." },
+    { id: "tvadmute", group: "personal", title: "tv-admute", blurb: "Mutes a Google TV during 7plus ad breaks by reading the on-screen countdown." },
+    { id: "prism", group: "personal", title: "Prism SMP Platform", blurb: "Retired Minecraft network. Custom Java plugins, FastAPI backend, React frontend." },
+  ];
+
+  const PORTFOLIO_GROUPS = [
+    { key: "client", label: "Border Tech Solutions - client work" },
+    { key: "product", label: "Products" },
+    { key: "personal", label: "Personal projects & open source" },
   ];
 
   const PORTFOLIO = {
@@ -152,8 +184,8 @@
       "  - Hosting/domains  Australian-hosted, properly backed up, no creative renewal pricing.",
       "  - Business email   Microsoft 365 or Google Workspace on a domain that's actually yours.",
       "",
-      "{section}Notable build - caravan park access control (Tocumwal)",
-      "Sourced the hardware, wrote the management software, and wired in number-plate recognition for an automated boom-gate system that locks out guests with overdue fees. Phone-friendly dashboard, real-time alerts on overstays and unpaid drive-ins, end-to-end install and training.",
+      "{section}Notable build",
+      "Automated ANPR boom-gate access control for a caravan park in Tocumwal, NSW - full write-up at `portfolio tocumwal`.",
       "",
       "{section}Stack used across BTS work",
       "  - Frontend       hand-written HTML/CSS/JS, vanilla and React/TypeScript when scale calls for it.",
@@ -295,6 +327,277 @@
       "  - Role-based access controls and audit trails for administrative actions.",
       "  - Rate limiting and input validation to protect endpoints.",
     ],
+
+    printerwizards: [
+      "{section}Printer Wizards - field service app",
+      "Client:  The Printer Wizards (printer sales, service & management)",
+      "Built:   custom Android/iOS app (one Flutter codebase), Node.js backend, office dashboard, customer portal",
+      "",
+      "Their techs work out of vans and back rooms with no signal, on top of an office-built CRM. The billing timer needed a live CRM call to start, so on a bad connection it started late or not at all, and hours were wrong.",
+      "",
+      "{section}What changed",
+      "  - Everything the tech needs (jobs, schedule, stock, job details) is cached on the phone, so no signal shows the last known copy instead of a blank screen.",
+      "  - Every offline action - comments, timers, stock, serials, sign-off emails - goes into a write queue that syncs in order once signal returns. Thirteen action types covered.",
+      "  - Failed syncs back off to a 15-minute ceiling; after 8 failures the action is flagged in an Offline Outbox with retry count and last error, instead of failing silently.",
+      "  - The timer now starts on the tap, on the phone, and the start time syncs through the same queue - no more waiting on a live call that could take 14 seconds.",
+      "",
+      "{muted}CRM stays the system of record throughout - this sits in front of it, not instead of it.",
+    ],
+
+    hustlehub: [
+      "{section}The Hustle Hub - booking & payments",
+      "Client:  The Hustle Hub, basketball training facility (Pakenham, VIC)",
+      "Live:    thehustlehub.com.au",
+      "Built:   custom site on Cloudflare, wired into their existing Square account",
+      "",
+      "They were running bookings and payments through Square already, but their template site's booking form only emailed a request - it couldn't check whether a court was actually free, so a slot could be double-booked.",
+      "",
+      "{section}What changed",
+      "  - A real calendar built from their actual opening hours (different every day of the week), checked live against Square availability.",
+      "  - Bookable services create the appointment directly in Square; everything else goes to staff as a request, so nothing silently overbooks.",
+      "  - Card payments for gym sessions and the shop, with prices re-checked server-side against the Square catalogue before charging.",
+      "  - Square stays the system of record for services, bookings, customers and payments - the site just gives it a front door that matches the real timetable.",
+    ],
+
+    pizzeria54: [
+      "{section}Pizzeria54 - ordering app",
+      "Client:  Pizzeria54 (food ordering)",
+      "Built:   one Flutter codebase for iOS, Android & browser, Square POS integration",
+      "",
+      "A full ordering app: menu with search and filters, a topping customiser that updates price live, cart with promo codes, checkout, and order tracking through four stages with a live delivery map.",
+      "",
+      "{section}What changed",
+      "  - Orders land directly in the POS the moment a customer taps Place order - size, crust, toppings and all - and show up in the kitchen and existing reports with no re-typing.",
+      "  - Built to re-skin: menu, prices, photos, colours, logo, POS connection and promo codes are all configurable per business, not hardcoded.",
+      "  - \"Nearly any POS on request\" - Square here, but the integration layer isn't tied to one vendor.",
+    ],
+
+    tocumwal: [
+      "{section}Tocumwal caravan park - access control",
+      "Client:  caravan park, Tocumwal, NSW (2025)",
+      "Built:   custom ANPR access control + management software, plus an ongoing managed-IT retainer",
+      "",
+      "Guests were driving in unpaid, or paying for two nights and staying five. A national vendor quoted a six-figure system: locked proprietary hardware, an annual licence, support from a queue in Sydney. The owner asked if someone could just build one instead.",
+      "",
+      "{section}What was built",
+      "  - Off-the-shelf mid-tier ANPR cameras at entry/exit, wired into the existing boom-gate relays.",
+      "  - Plate reads check live against the bookings table and open or hold the gate; false positives get flagged for staff, and the system never traps anyone behind a closed gate.",
+      "  - Custom web app for bookings, plate associations, payment state, overstay flags and manual override - Python, PostgreSQL, Redis for the real-time event queue.",
+      "  - A phone-first dashboard with push alerts: a known overstay approaching the gate, an unrecognised plate, a payment lapsing while the guest is on site.",
+      "  - Half a day of on-site training plus a one-page cheat sheet on the office wall.",
+      "",
+      "{muted}Capital cost a fraction of the vendor quote, no annual licence - the park owns the software and data and pays a small monthly retainer instead.",
+    ],
+
+    posrescue: [
+      "{section}Albury restaurant - POS rescue",
+      "Client:  a central Albury restaurant (referred by an existing managed-IT client)",
+      "What happened: Friday 7:08pm, full dining room. All four POS tills show \"no connection\", eftpos fails every transaction, the kitchen printer gets nothing, staff are taking orders on paper. The POS vendor's after-hours queue: 47 minutes.",
+      "",
+      "First contact was an email: \"Mate, our POS is dead, restaurant's full, can you help?\"",
+      "",
+      "{section}The fix, remote, about 20 minutes",
+      "  - A photo of the modem showed the WAN light slow-blinking - internet was fine, but the router's LAN side had locked up and DHCP leases had expired mid-service.",
+      "  - Cleared the exhausted DHCP pool and restarted just that service - not the whole router, which would've killed eftpos for 90 seconds during service.",
+      "  - Walked the manager through ipconfig /release and /renew on each till over the phone. eftpos came back first, then the kitchen printer, then the tills.",
+      "  - A $1 test transaction confirmed the full round trip before hanging up.",
+      "",
+      "{muted}No card payments lost, no customers turned away. The owner moved to a managed-IT retainer the following week.",
+    ],
+
+    dales: [
+      "{section}Dale's Electrical - POS rebuild",
+      "Client:  Dale's Electrical, Henty, NSW (electrical retail)",
+      "Built:   from-scratch POS, migrating 26 years of history off a dying machine",
+      "",
+      "Their POS had run on a Windows 2000 PC since day one, and the hard drive was failing. The software was MYOB RetailManager, storing data in a Jet 3.x Access database too old for any current MYOB version to import, and too old itself to run on anything modern. No upgrade path existed.",
+      "",
+      "{section}What was built",
+      "  - Dumped every table (dockets, stock, customers, payments, laybys) out of the Jet 3.x database under 32-bit PowerShell, since the 64-bit Access ODBC driver couldn't open it at all.",
+      "  - Loaded the extracted data into a fresh, indexed SQLite database, validating relationships and record counts on the way in.",
+      "  - Built a local web POS in Python/Flask on the shop PC: barcode scan, keyword search, customer accounts and lay-by, cash/card tender, receipt and tax-invoice printing, with Linkly handling the EFTPOS pinpad directly.",
+      "  - Docket numbering continues from the last RetailManager docket; GST is now shown inclusive while both figures are recorded on each line.",
+      "",
+      "{muted}209,011 dockets in, 209,011 dockets out. 13,987 stock items and 3,020 customers carried across, 26 years of history intact.",
+    ],
+
+    redknights: [
+      "{section}Red Knights MC Charter 14",
+      "Client:  Red Knights Australia Charter 14, a chapter of firefighters who ride (Rushworth, VIC)",
+      "Live:    redknightsmc.com.au",
+      "Built:   hand-written site with its own events system, join pipeline and admin portal - sponsored, $0 to the club",
+      "",
+      "A volunteer club with no website budget, and generic motorcycle-club templates that didn't fit twenty patched firefighters riding Battenburg-liveried bikes.",
+      "",
+      "{section}What changed",
+      "  - Visual identity pulled straight from the trucks they crew: Battenburg checkerboard, reflective-tape sheen, the club crest.",
+      "  - A password-gated admin screen lets the committee add and promote events, and toggle sections (events, gallery, merch, open applications) without a developer.",
+      "  - Join-form submissions are stored first, then emailed, so a mail failure never loses an applicant; a honeypot field keeps bots out.",
+      "  - BTS sponsors the build and hosting at no cost to the club, in exchange for a spot in the site's sponsor rotation.",
+    ],
+
+    jakesrural: [
+      "{section}Jake's Rural Contracting",
+      "Client:  Jake's Rural Contracting, Alice Springs, NT (concreting, fencing, yard building)",
+      "Live:    jakesrc.com.au",
+      "Built:   website, local SEO, Google Business Profile, Google Ads",
+      "",
+      "Jake had more work booked than he could crew, but almost nobody applied - the business only existed as a Facebook page, which read as unverified to anyone considering a labouring job.",
+      "",
+      "{section}What changed",
+      "  - A real website covering the services, a hiring section aimed at labourers, and a quote form.",
+      "  - SEO targeted at local rural contracting and fencing/concreting searches, plus a verified Google Business Profile.",
+      "  - An active Google Ads campaign pointed specifically at the hiring push.",
+    ],
+
+    wodongashow: [
+      "{section}Wodonga Show",
+      "Client:  Wodonga Show (sponsored build)",
+      "Live:    wodonga-show.bordertechsolutions.workers.dev",
+      "Stack:   React Router 8 on Cloudflare Workers, D1 + Drizzle, Better Auth, R2, a Flutter gate-scanner app",
+      "",
+      "Three systems going in one at a time: a base site with accounts, an online ticketing shop, and a volunteer induction portal.",
+      "",
+      "{section}What's built",
+      "  - Ticketing: a three-step shop, tickets as rows in D1, QR codes carrying an HMAC-signed ticket ID, emailed out with the QR inline. Admin view shows totals, entries per gate, duplicates and resends.",
+      "  - Gate scanning: a Flutter Android app that keeps the whole ticket list on the phone, decides entry locally with no signal needed, and syncs deltas back by sequence number when it has one.",
+      "  - Induction: uploaded certificates (type + expiry) land in R2, admins accept or reject them, and a daily cron emails expiry reminders automatically.",
+      "  - A 2027 photography competition with EXIF-based hints, Turnstile spam gating, and an admin review queue with map-plotted shot locations.",
+    ],
+
+    scanwright: [
+      "{section}ScanWright",
+      "Product: in-house document-automation software, built and supported by BTS",
+      "Live:    scanwright.com.au - free 14-day trial on every install",
+      "",
+      "Runs as a Windows service watching a scanner hot folder, network share, FTP/SFTP drop, or an IMAP/OAuth2 mailbox. Paperwork (referral letters, job sheets, service reports) stops being typed in by hand.",
+      "",
+      "{section}Pipeline",
+      "  - Auto-deskew, rotate, enhance and blank-page removal, then OCR or barcode/QR reads.",
+      "  - Keyword classification extracts one field with a plain pattern - a serial number, patient ID, rego, invoice number - no coding required to set up.",
+      "  - That value is looked up against the business's own database or API to find the matching record.",
+      "  - On a match: rename/move the file, log it, call a webhook, or email the right person with the document attached. No match: flagged for a person, nothing is silently dropped.",
+      "  - A visual flow designer lets a flow be built by dragging and wiring nodes, tested against a real sample file, with every run logged.",
+      "",
+      "{muted}Usual fits: GP clinics, mechanical workshops, service technicians.",
+    ],
+
+    printerdetector: [
+      "{section}Printer Detector",
+      "Product: free Windows tool for field techs, built by BTS",
+      "",
+      "One exe, nothing installed. Lists every printer configured on a machine - name, driver, status, connection type, IP/port, warning flags and toner level - read from WMI (Win32_Printer, Win32_TCPIPPrinterPort) with toner pulled over SNMP against the Printer MIB.",
+      "",
+      "{section}What it does beyond listing",
+      "  - Per-printer actions: open the web GUI, print a test page, pause/resume/cancel jobs, ping, port-9100 test, Wake-on-LAN, launch a VNC viewer, restart the spooler, clear a stuck queue.",
+      "  - Scan Network finds devices answering on 9100/631/515 that aren't added yet, capped at a /22 so a VPN adapter can't hang the scan.",
+      "  - Configure as network scanning host turns the PC into a scan destination: sets up sharing, a dedicated local account with a policy-checked password, and prints the host/share/username to key into the scanner.",
+      "  - Bundles let a whole set of print queues be copied from one PC to another.",
+    ],
+
+    sharppwtool: [
+      "{section}Sharp Password Reset Tool",
+      "Product: BTS tool for recovering locked-out admin access on Sharp MFPs",
+      "",
+      "Sharp's SIM 56-2 utility can import a settings file back onto the same unit with no check that the file actually came from it. This tool takes a unit's own SIM 56-2 export, patches just the Administrator password fields to a known value, and leaves every other byte untouched - so re-importing it on the same machine hands admin access back.",
+      "",
+      "{section}Why it's two profiles",
+      "  - Older MX-series firmware: password encoding isn't device-bound, so it resets straight to a plain known value.",
+      "  - Newer CR5/BP-series firmware enforces a password policy on import, so the reset value is chosen to already meet it.",
+      "  - A full write-up of the underlying mechanism was prepared for Sharp, so the issue gets fixed rather than just worked around.",
+      "",
+      "{muted}For recovering access to hardware you administer - not for anyone else's machine.",
+    ],
+
+    possums: [
+      "{section}Possums",
+      "Kind:    personal side project, self-hosted, open source",
+      "Source:  github.com/BoredManCodes/possums",
+      "Stack:   Cloudflare Workers + KV, vanilla JS/CSS, no framework, no build step",
+      "",
+      "A baby tracker for two parents - feeds, nappies, sleep, pumping, meds, growth, baths, tummy time, milestones - built because every tracker I looked at wanted a subscription, paywalled the export, or asked for contacts and location permissions it had no business needing.",
+      "",
+      "{section}Notes",
+      "  - Two named logins per household; every entry is tagged with who logged it.",
+      "  - The sleep timer runs server-side, so it survives a closed tab and the other parent sees it live.",
+      "  - Passwords hashed with salted PBKDF2 (SHA-256, 100k iterations). Each record is one small JSON blob in KV.",
+      "",
+      "{muted}$0/mo at family scale - the only real cost is a domain I already had.",
+    ],
+
+    incidents: [
+      "{section}Border Incidents",
+      "Kind:    self-hosted live app, hobby project",
+      "Live:    incidents.bordertechsolutions.com.au",
+      "",
+      "Reads CFA/FRV and NSW RFS pager traffic plus VicEmergency and state traffic feeds, parses the dispatch text, and plots it on a live map covering 132 towns either side of the Albury-Wodonga border, polling every 45 seconds.",
+      "",
+      "{section}Notes",
+      "  - Raw pager messages are published against each pin, since brigade-code and status inference is pattern matching and sometimes wrong - the raw text is the actual record.",
+      "  - Medical response pages are dropped before anything is written to disk; patient age, gender and condition never reach the site, even though the underlying Pushover feed still gets them unfiltered.",
+      "  - Not affiliated with any emergency service and not a substitute for one - the site says so, and so do I: call 000 in an emergency.",
+    ],
+
+    tether: [
+      "{section}Tether",
+      "Kind:    self-hosted parental control, personal project",
+      "Stack:   Node/Fastify + SQLite server, Kotlin Android app, .NET 8 Windows service",
+      "",
+      "Built for a phone and laptop I'm legally responsible for monitoring, with a dashboard instead of a vendor's cloud holding the data.",
+      "",
+      "{section}What it covers",
+      "  - Location, battery, SMS, call log, notifications and per-app screen time, synced to a self-hosted server.",
+      "  - App rules (daily limits, block, block + uninstall that survives a reinstall), a bedtime schedule, remote lock to phone/SMS only.",
+      "  - A DNS-only local VPN logging which domains the phone looks up - domain and app, never page content.",
+      "  - Keyword, geofence, offline and tamper alerts by email; Device Owner mode unlocks suspend, uninstall, browser policy and the always-on VPN.",
+    ],
+
+    tonypos: [
+      "{section}Tony POS",
+      "Kind:    single-till restaurant POS, personal/client build",
+      "Stack:   Android tablet app (Capacitor + React), web admin, Hono API on Cloudflare Workers + D1",
+      "",
+      "A till app where business name, owner account and PIN are set on first run - no per-business fork needed to stand up a new venue.",
+      "  - `apps/pos` the tablet till app, `apps/admin` the web admin panel, `api` the Workers + D1 backend, `packages/shared` types/schemas/ESC-POS receipt builder shared across both.",
+    ],
+
+    hollow: [
+      "{section}Hollow",
+      "Kind:    personal health journal",
+      "Stack:   Express + vanilla JS web app, Flutter Android client",
+      "",
+      "A private day-to-day health log, built as a web app first with a native Android client for logging on the go.",
+    ],
+
+    homelab: [
+      "{section}Homelab orchestration",
+      "Kind:    personal infrastructure project",
+      "Stack:   Node.js dashboard, self-healing pipeline, scheduled-task bridges",
+      "",
+      "Orchestration layer over a Sonarr/Radarr/Readarr/Lidarr/Prowlarr/Bazarr/Cleanuparr media stack - dashboard, self-healer, and cross-service bridges, with every API key read live from disk rather than hardcoded.",
+      "  - One self-healing pass root-caused a \"missing episode\" complaint to the Trakt bridge silently un-monitoring watched-but-missing episodes, instead of just re-triggering a search each time.",
+      "  - Documented as a disaster-recovery runbook: the repo is deliberately orchestration-only, so a dead machine can be rebuilt from the notes rather than from memory.",
+    ],
+
+    refract: [
+      "{section}Refract SMP bot",
+      "Kind:    Discord bot for a Minecraft server community",
+      "Stack:   Python, discord.py",
+      "",
+      "Runs staff applications, quarterly Head Admin elections (with scheduled runoffs on a tie), a ticket system, moderation logging and member suggestions for the Refract SMP community.",
+      "  - Elections auto-schedule the next cycle after one closes with a winner.",
+      "  - Posts a themed welcome/goodbye GIF with the member's avatar on join and leave.",
+    ],
+
+    tvadmute: [
+      "{section}tv-admute",
+      "Kind:    personal utility",
+      "Stack:   Android accessibility service, PowerShell build scripts (no Gradle)",
+      "",
+      "Mutes a Google TV/Android TV and covers the picture while the 7plus app (Australia) plays an ad break, then clears it when the show returns - 7plus has no API that exposes ad state, so the only signal is the on-screen ad countdown, read through Android's accessibility tree.",
+      "  - Only unmutes if it did the muting, so a manual mute stays; remote buttons still work normally outside a break.",
+      "  - Runs entirely on the TV - the PC is only used once, to install it.",
+    ],
   };
 
   const CONTACT = [
@@ -329,12 +632,15 @@
     "  about <topic>     learn about Trent",
     "                    topics: trent · skills · service · philosophy · roots · beyond · all",
     "  portfolio         list portfolio projects",
-    "  portfolio <id>    show project details (bordertech, ferrule, prism, payments)",
+    "  portfolio <id>    show project details - run `portfolio` for the full list",
     "  contact           how to get in touch",
     "  contact reveal    copy email address to clipboard",
     "  games             list playable games",
     "  play <game>       launch a game (asteroids, invaders, snake, tetris, 2048, pong, chess, mines)",
     "  eliza             talk to ELIZA (Weizenbaum, 1966) · type 'quit' to end",
+    "  neofetch          system info card",
+    "  git log           this site's commit history (--oneline for all)",
+    "  top               live process list · q to quit (alias: htop)",
     "  whoami            who's there?",
     "  ls                list browseable topics",
     "  cat <topic>       alias for about/portfolio",
@@ -589,6 +895,214 @@
     setTimeout(() => input.focus(), 0);
   });
 
+  // ---------- neofetch / git log / top helpers ----------
+  // Snapshot of this repo's history (hash, author date, subject). Refresh by hand when it matters.
+  const GIT_LOG = [
+    ["0fc5bea6cf090c5bc488e23dd6a41a24ee9573ed", "Sat May 30 22:47:45 2026 +1000", "Add OG image dimensions and type for Discord embed"],
+    ["f045f31f50e9212877dba8209421d34b7780e71a", "Sat May 30 22:37:09 2026 +1000", "Add synthesized sound effects to all 8 arcade games"],
+    ["e529d7a47b536dfba0c65e8597a7b0ccaf95a510", "Fri May 29 15:20:33 2026 +1000", "Log ELIZA exchanges to cmd session webhook"],
+    ["5f5888086673ef844b0b10295675f6cf5ed2ccb6", "Fri May 29 15:17:46 2026 +1000", "Add ELIZA command using Weizenbaum's original DOCTOR script"],
+    ["f7d1a32825d16b264583b49207a873598871680d", "Wed May 27 11:41:45 2026 +1000", "Add press any key boot splash screen"],
+    ["26cd7955611dfc7c81147d9f67c524ea3f046b7e", "Tue May 26 15:33:52 2026 +1000", "Add Fallout-style audio: typewriter beeps and mechanical keyboard clicks"],
+    ["2470ec1207cae8b93dbdb70e42284325c3b6437a", "Tue May 26 00:47:51 2026 +1000", "Log Konami code activation to Discord"],
+    ["d2c9c65123e905d4db8bfcafeb01018f98869ab9", "Tue May 26 00:33:40 2026 +1000", "Play 8-bit power-up sound on Konami code"],
+    ["41339450044e6a4077263cd0d392357004a04e10", "Tue May 26 00:24:19 2026 +1000", "Add 10 easter eggs: Konami code, hack, xyzzy, vim, matrix, coffee, fortune, reboot, nmap, sudo make me a sandwich"],
+    ["46681047b226d661a1e765b7fac95ca3b8c625a3", "Sat May 16 21:58:47 2026 +1000", "Update worker endpoint to bordertechsolutions subdomain"],
+    ["2c7b100cc522f94363844bddab7e590a91f7ee61", "Sat May 16 13:25:04 2026 +1000", "Add Ferrule portfolio entry"],
+    ["d687c3b0164a22d28301ee92699afa2eeddef64f", "Wed May 13 23:17:02 2026 +1000", "Include referrer in cmd session log header"],
+    ["ce32bbb39162ff09849675f38ad62804eeda6e6c", "Wed May 13 23:09:09 2026 +1000", "Group per-visitor command logs into a single edited Discord message"],
+    ["26c06080ba38166d674884b4e537b55abbc59ccd", "Wed May 13 22:59:27 2026 +1000", "Harden worker error handling and surface rejection reasons"],
+    ["eb762800b647c0b19bdbba9b6feecfe7a477b7c7", "Wed May 13 22:56:34 2026 +1000", "Fix worker 204 body and log site-loaded event after banner"],
+    ["20da600dc3848a488bfd073d003af27f1f38015b", "Wed May 13 22:50:55 2026 +1000", "Log terminal activity through a Cloudflare Worker proxy"],
+    ["e8faba0b8dd202b4d6baf64a21ea76af2ae1c431", "Wed May 13 22:22:20 2026 +1000", "Add meta tags for SEO, Open Graph, Twitter cards, and mobile/PWA"],
+    ["d7599ab63684b015a206f7443d90b844bc71b28c", "Sun May 10 22:26:22 2026 +1000", "Add terminal arcade with 8 games and Stockfish chess"],
+    ["11fc881c97d5c6acf3ec6d43ea9c5fc03e65a189", "Sun May 10 20:07:42 2026 +1000", "Fix banner garbling on mobile"],
+    ["525c8c84cc3362f84dadef04ebe9c2c5cbaad559", "Sun May 10 19:40:49 2026 +1000", "Initial commit - terminal portfolio site"],
+  ];
+
+  const NEOFETCH_LOGO = [
+    "  .-------------.  ",
+    "  | > _         |  ",
+    "  |             |  ",
+    "  |  trent      |  ",
+    "  |  buckley    |  ",
+    "  '-------------'  ",
+    "     /_______\\     ",
+  ];
+
+  function describeClient() {
+    const ua = navigator.userAgent || "";
+    const ver = (re) => { const m = ua.match(re); return m ? m[1] : "?"; };
+    let browser = "Unknown browser", engine = "Unknown";
+    if (/Edg\//.test(ua)) { browser = "Edge " + ver(/Edg\/(\d+)/); engine = "Blink"; }
+    else if (/OPR\//.test(ua)) { browser = "Opera " + ver(/OPR\/(\d+)/); engine = "Blink"; }
+    else if (/Firefox\//.test(ua)) { browser = "Firefox " + ver(/Firefox\/(\d+)/); engine = "Gecko"; }
+    else if (/Chrome\//.test(ua)) { browser = "Chrome " + ver(/Chrome\/(\d+)/); engine = "Blink"; }
+    else if (/Safari\//.test(ua)) { browser = "Safari " + ver(/Version\/(\d+)/); engine = "WebKit"; }
+
+    let os = "Unknown OS";
+    if (/iPhone|iPad|iPod/.test(ua)) os = "iOS";
+    else if (/Android/.test(ua)) os = "Android";
+    else if (/Windows/.test(ua)) os = "Windows";
+    else if (/Mac OS X/.test(ua)) os = "macOS";
+    else if (/CrOS/.test(ua)) os = "ChromeOS";
+    else if (/Linux/.test(ua)) os = "Linux";
+    return { browser, engine, os };
+  }
+
+  function formatUptime(ms) {
+    const s = Math.floor(ms / 1000);
+    if (s < 60) return `${s} sec${s === 1 ? "" : "s"}`;
+    const m = Math.floor(s / 60);
+    if (m < 60) return `${m} min${m === 1 ? "" : "s"}, ${s % 60} secs`;
+    return `${Math.floor(m / 60)} hours, ${m % 60} mins`;
+  }
+
+  function neofetchInfo() {
+    const { browser, engine, os } = describeClient();
+    const user = "guest@trent-buckley";
+    const rows = [
+      user,
+      "-".repeat(user.length),
+      ["OS", "trent-buckley.com terminal v2.0"],
+      ["Host", `${browser} on ${os}`],
+      ["Kernel", engine],
+      ["Uptime", formatUptime(performance.now())],
+      ["Shell", "tb-sh 2.0"],
+      ["Resolution", `${window.screen.width}x${window.screen.height}`],
+      ["Theme", state.theme],
+      ["CPU", `${navigator.hardwareConcurrency || "?"} threads`],
+    ];
+    if (navigator.deviceMemory) rows.push(["Memory", `${navigator.deviceMemory}+ GB`]);
+    const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "?";
+    rows.push(["Locale", `${navigator.language || "?"} · ${tz}`]);
+    rows.push(["Packages", `${window.Games ? window.Games.list.length : 0} games, 1 therapist`]);
+    return rows.map((r) => (typeof r === "string" ? r : `${r[0].padEnd(11)}${r[1]}`));
+  }
+
+  function gitLogFull(count) {
+    const lines = [];
+    GIT_LOG.slice(0, count).forEach(([hash, date, msg], i) => {
+      lines.push(`{warn}commit ${hash}${i === 0 ? " (HEAD -> main)" : ""}`);
+      lines.push("Author: Trent Buckley");
+      lines.push(`Date:   ${date}`);
+      lines.push("");
+      lines.push(`    ${msg}`);
+      lines.push("");
+    });
+    return lines;
+  }
+
+  // Fake `top`: redraws a <pre> once a second until q / Esc / Ctrl+C / Enter / tap.
+  function runTop() {
+    return new Promise((resolve) => {
+      const started = performance.now();
+      const view = el("pre", { cls: "line top-view" });
+      view.style.whiteSpace = "pre";
+      view.style.overflowX = "auto";
+      view.style.cursor = "pointer";
+      appendNode(view);
+
+      // base: typical CPU %, mem: resident MB
+      const procs = [
+        { pid: 1,    user: "root",  name: "init",              base: 0.0,  mem: 4.2 },
+        { pid: 88,   user: "root",  name: "cron",              base: 0.1,  mem: 3.1 },
+        { pid: 101,  user: "root",  name: "sudo-logger",       base: 0.3,  mem: 11.4 },
+        { pid: 418,  user: "root",  name: "coffee-daemon",     base: 0.0,  mem: 0.4,  stopped: true },
+        { pid: 640,  user: "guest", name: "typewriter",        base: 1.4,  mem: 6.8 },
+        { pid: 641,  user: "guest", name: "crt-glow",          base: 2.2,  mem: 9.5 },
+        { pid: 642,  user: "guest", name: "caret-blink",       base: 0.7,  mem: 1.2,  running: true },
+        { pid: 777,  user: "guest", name: "stockfish.js",      base: 0.2,  mem: 38.6 },
+        { pid: 1337, user: "guest", name: "curiosity",         base: 14.0, mem: 52.3, running: true },
+        { pid: 1966, user: "guest", name: "eliza",             base: 0.1,  mem: 2.4,  eliza: true },
+        { pid: 2048, user: "guest", name: "arcade",            base: 0.3,  mem: 21.0, arcade: true },
+        { pid: 4004, user: "guest", name: "stackoverflow.tab", base: 3.5,  mem: 140.0 },
+      ];
+
+      const load = [0.42, 0.37, 0.31];
+      let stopped = false;
+      let timer = null;
+
+      const pad = (s, n) => String(s).padStart(n);
+      const clock = () => new Date().toTimeString().slice(0, 8);
+
+      function frame() {
+        const gameOpen = !!document.querySelector(".game-overlay");
+        const rows = procs.map((p) => {
+          let st = p.stopped ? "T" : (p.running ? "R" : "S");
+          let cpu = p.base * (0.6 + Math.random() * 0.8);
+          if (p.eliza && state.elizaSession) { st = "R"; cpu = 4 + Math.random() * 6; }
+          if (p.arcade && gameOpen) { st = "R"; cpu = 28 + Math.random() * 30; }
+          if (p.stopped) cpu = 0;
+          return { ...p, st, cpu: Math.min(cpu, 99.9) };
+        });
+        rows.sort((a, b) => b.cpu - a.cpu);
+
+        const total = rows.reduce((s, r) => s + r.cpu, 0);
+        const sys = Math.min(total * 0.25, 20);
+        const usr = Math.min(total, 95);
+        const idle = Math.max(0, 100 - usr - sys);
+        const running = rows.filter((r) => r.st === "R").length;
+        const sleeping = rows.filter((r) => r.st === "S").length;
+        const stoppedN = rows.filter((r) => r.st === "T").length;
+        const memTotal = (navigator.deviceMemory || 8) * 1024;
+        const memUsed = rows.reduce((s, r) => s + r.mem, 0) + 380 + Math.random() * 12;
+
+        // load average drifts with CPU use
+        load[0] = load[0] * 0.8 + (total / 40) * 0.2;
+        load[1] = load[1] * 0.95 + (total / 40) * 0.05;
+        load[2] = load[2] * 0.99 + (total / 40) * 0.01;
+
+        const mins = Math.floor((performance.now() - started) / 60000);
+        const out = [
+          `top - ${clock()} up ${mins} min,  1 user,  load average: ${load.map((l) => l.toFixed(2)).join(", ")}`,
+          `Tasks: ${pad(rows.length, 3)} total, ${pad(running, 2)} running, ${pad(sleeping, 2)} sleeping, ${pad(stoppedN, 2)} stopped`,
+          `%Cpu(s): ${usr.toFixed(1)} us, ${sys.toFixed(1)} sy, ${idle.toFixed(1)} id`,
+          `MiB Mem: ${memTotal.toFixed(0)} total, ${(memTotal - memUsed).toFixed(0)} free, ${memUsed.toFixed(0)} used`,
+          "",
+          "  PID USER   S  %CPU  %MEM COMMAND",
+          ...rows.map((r) =>
+            `${pad(r.pid, 5)} ${r.user.padEnd(6)} ${r.st} ${pad(r.cpu.toFixed(1), 5)} ${pad((r.mem / memTotal * 100).toFixed(1), 5)} ${r.name}`
+          ),
+          "",
+          "press q (or tap) to quit",
+        ];
+        view.textContent = out.join("\n");
+      }
+
+      function stop() {
+        if (stopped) return;
+        stopped = true;
+        clearInterval(timer);
+        window.removeEventListener("keydown", onKey, true);
+        view.removeEventListener("click", stop);
+        view.style.cursor = "";
+        state.top = null;
+        printText("[top exited]", "line muted");
+        resolve();
+      }
+
+      function onKey(e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) {
+          if (e.ctrlKey && (e.key === "c" || e.key === "C")) { e.preventDefault(); stop(); }
+          return;
+        }
+        if (e.key === "q" || e.key === "Q" || e.key === "Escape" || e.key === "Enter") stop();
+        // keep stray keystrokes out of the prompt while top is running
+        if (e.key.length === 1 || e.key === "Backspace" || e.key === "Enter" || e.key === "Tab") {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }
+
+      state.top = { stop };
+      window.addEventListener("keydown", onKey, true);
+      view.addEventListener("click", stop);
+      frame();
+      timer = setInterval(frame, 1000);
+    });
+  }
+
   // ---------- Commands ----------
   const COMMANDS = {
     help: { run: () => typeLines(HELP) },
@@ -628,10 +1142,18 @@
         const id = (args[0] || "").toLowerCase();
         if (!id || id === "list") {
           const lines = ["{section}Portfolio", ""];
-          PORTFOLIO_INDEX.forEach((p) => {
-            lines.push(`  {accent}${p.id.padEnd(10)}{/accent}${p.title}`);
-            lines.push(`             ${p.blurb}`);
+          PORTFOLIO_GROUPS.forEach((g, gi) => {
+            const items = PORTFOLIO_INDEX.filter((p) => p.group === g.key);
+            if (!items.length) return;
+            if (gi > 0) lines.push("");
+            lines.push(`{section}${g.label}`);
+            items.forEach((p) => {
+              lines.push(`  {accent}${p.id.padEnd(15)}{/accent}${p.title}`);
+              lines.push(`                 ${p.blurb}`);
+            });
           });
+          lines.push("");
+          lines.push("{muted}run `portfolio <id>` for the full write-up.");
           // Strip the inline {accent}{/accent} markers because decorateLine only handles whole-line tags
           return typeLines(lines.map(l => l.replace("{accent}", "").replace("{/accent}", "")));
         }
@@ -932,6 +1454,54 @@
         return typeLines(["{muted}(type 'quit' to end the session)"]);
       },
     },
+
+    neofetch: {
+      run: async () => {
+        const info = neofetchInfo();
+        const narrow = shouldUseCompactBanner();
+        const lines = [];
+        if (narrow) {
+          lines.push(...NEOFETCH_LOGO.map((l) => l.trimEnd()), "", ...info);
+        } else {
+          const logoW = Math.max(...NEOFETCH_LOGO.map((l) => l.length));
+          const rows = Math.max(info.length, NEOFETCH_LOGO.length);
+          for (let i = 0; i < rows; i++) {
+            const left = (NEOFETCH_LOGO[i] || "").padEnd(logoW);
+            lines.push((left + (info[i] || "")).trimEnd());
+          }
+        }
+        await typeLines(lines, { speed: 3, linePause: 15 });
+        const swatch = ["--fg", "--fg-dim", "--accent", "--warn", "--err", "--link"]
+          .map((v) => `<span style="color:var(${v})">███</span>`).join("");
+        printBlankLine();
+        printRaw(swatch);
+      },
+    },
+
+    git: {
+      run: (args) => {
+        const sub = (args[0] || "").toLowerCase();
+        if (sub === "log") {
+          if (args.includes("--oneline")) {
+            return typeLines(GIT_LOG.map(([h, , m]) => `${h.slice(0, 7)} ${m}`), { speed: 3, linePause: 15 });
+          }
+          const shown = 5;
+          return typeLines([
+            ...gitLogFull(shown),
+            `{muted}${shown} of ${GIT_LOG.length} commits shown. try \`git log --oneline\` for all of them.`,
+          ], { speed: 4, linePause: 20 });
+        }
+        if (sub === "status") {
+          return typeLines(["On branch main", "nothing to commit, working tree clean"]);
+        }
+        if (!sub) return typeLines(["usage: git <log|status>"]);
+        return typeLines([`{err}git: '${sub}' is not available here.`, "{muted}try `git log`."]);
+      },
+    },
+
+    top: {
+      run: () => runTop(),
+    },
   };
 
   // command aliases
@@ -944,6 +1514,7 @@
     "ferrule": ["portfolio", "ferrule"],
     "itflow": ["portfolio", "ferrule"],
     "arcade": ["games"],
+    "htop": ["top"],
     "asteroids": ["play", "asteroids"],
     "invaders": ["play", "invaders"],
     "snake": ["play", "snake"],
@@ -1019,10 +1590,11 @@
     const arg = tokens.slice(1).join(" ");
     const argTopics = {
       about: ["trent", "skills", "service", "philosophy", "roots", "beyond", "quickfacts", "all"],
-      portfolio: ["bordertech", "ferrule", "prism", "payments"],
+      portfolio: PORTFOLIO_INDEX.map((p) => p.id),
       cat: [...Object.keys(ABOUT), ...Object.keys(PORTFOLIO)],
       theme: ["green", "amber", "mono"],
       contact: ["reveal"],
+      git: ["log", "status"],
       open: ["bordertech", "ferrule", "itflow"],
       play: window.Games ? window.Games.list.map(g => g.id) : ["asteroids","invaders","snake","tetris","2048","pong","chess","mines"],
     };
@@ -1046,6 +1618,11 @@
     const value = input.value;
     input.value = "";
     updateCaret();
+
+    if (state.top) {
+      state.top.stop();
+      return;
+    }
 
     if (state.typing) {
       // user submitted while typing - skip current animation
